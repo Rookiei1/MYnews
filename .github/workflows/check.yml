@@ -1,0 +1,17 @@
+name: iPhone build and tests
+on: [workflow_dispatch, push]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eu
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,ds in json.load(sys.stdin)["devices"].items() if "iOS" in k for d in ds if "iPhone" in d["name"]))')
+          xcodebuild test -project MYnews.xcodeproj -scheme MYnews -destination "platform=iOS Simulator,id=$device"
